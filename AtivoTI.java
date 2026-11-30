@@ -5,12 +5,15 @@ public class AtivoTI {
     private String dataAquisicao;
     private String status;
 
+    public AtivoTI() {}
+
     public AtivoTI(int id, String codigoPatrimonio, String modelo, String dataAquisicao, String status) {
-        this.id = id;
+        this.setId(id);
         this.setCodigoPatrimonio(codigoPatrimonio);
         this.setModelo(modelo);
-        this.dataAquisicao = dataAquisicao;
+        this.setDataAquisicao(dataAquisicao);
         this.setStatus(status);
+        if (!this.estaCompleto()) throw new IllegalArgumentException("Dados do ativo incompletos.");
     }
 
     public int getId() { return this.id; }
@@ -19,42 +22,46 @@ public class AtivoTI {
     public String getDataAquisicao() { return this.dataAquisicao; }
     public String getStatus() { return this.status; }
 
+    public void setId(int id) {
+        if (id > 0) this.id = id;
+        else System.out.println("Erro: ID deve ser positivo.");
+    }
     public void setCodigoPatrimonio(String codigoPatrimonio) {
-        if (codigoPatrimonio != null && !codigoPatrimonio.trim().isEmpty()) {
+        if (codigoPatrimonio != null && !codigoPatrimonio.trim().isEmpty())
             this.codigoPatrimonio = codigoPatrimonio;
-        } else {
-            System.out.println("ERRO: Código de Patrimônio não pode ser vazio.");
-        }
+        else System.out.println("Erro: patrimônio obrigatório.");
     }
-
     public void setModelo(String modelo) {
-        if (modelo != null && !modelo.trim().isEmpty()) {
-            this.modelo = modelo;
-        } else {
-            System.out.println("ERRO: Modelo do ativo não pode ser nulo/vazio.");
-        }
+        if (modelo != null && !modelo.trim().isEmpty()) this.modelo = modelo;
+        else System.out.println("Erro: modelo obrigatório.");
     }
-
+    public void setDataAquisicao(String dataAquisicao) {
+        if (dataAquisicao != null && !dataAquisicao.trim().isEmpty()) {
+            try {
+                java.time.LocalDate.parse(dataAquisicao);
+                this.dataAquisicao = dataAquisicao;
+            } catch (java.time.format.DateTimeParseException e) {
+                System.out.println("Erro: data deve ser válida (AAAA-MM-DD).");
+            }
+        } else System.out.println("Erro: data obrigatória.");
+    }
     public void setStatus(String status) {
-        if ("Descartado".equals(this.status) && !"Descartado".equals(status)) {
-            System.out.println("ERRO: Um ativo descartado não pode mudar de status.");
-        } else if ("Ativo".equals(status) || "Em Manutenção".equals(status) || "Descartado".equals(status)) {
+        if ("Disponível".equals(status) || "Em Uso".equals(status) || "Manutenção".equals(status))
             this.status = status;
-        } else {
-            System.out.println("ERRO: Status '" + status + "' é inválido para o sistema.");
-        }
+        else System.out.println("Erro: Status '" + status + "' é inválido para o sistema.");
     }
-
+    public boolean estaCompleto() {
+        return this.id > 0 && this.codigoPatrimonio != null && this.modelo != null
+            && this.dataAquisicao != null && this.status != null;
+    }
     public boolean possuiGarantia(int anoAtual) {
-        int anoAquisicao = java.time.LocalDate.parse(this.dataAquisicao).getYear();
-        int anosUso = anoAtual - anoAquisicao;
-        return anosUso >= 0 && anosUso < 3;
+        if (this.dataAquisicao == null) return false;
+        int anos = anoAtual - java.time.LocalDate.parse(this.dataAquisicao).getYear();
+        return anos >= 0 && anos < 3;
     }
-
     @Override
     public String toString() {
-        return String.format("[ID: %d] PAT: %-10s | MOD: %-15s | STATUS: %s",
-                this.id, this.codigoPatrimonio, this.modelo, this.status);
+        return String.format("[ID: %d] PAT: %s | MOD: %s | STATUS: %s",
+            this.id, this.codigoPatrimonio, this.modelo, this.status);
     }
 }
-

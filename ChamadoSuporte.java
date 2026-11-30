@@ -1,0 +1,67 @@
+public class ChamadoSuporte {
+    private int id;
+    private String titulo;
+    private String descricao;
+    private String prioridade;
+    private String dataAbertura;
+    private AtivoTI ativoRelacionado;
+
+    public int getId() { return this.id; }
+    public String getTitulo() { return this.titulo; }
+    public String getDescricao() { return this.descricao; }
+    public String getPrioridade() { return this.prioridade; }
+    public String getDataAbertura() { return this.dataAbertura; }
+    public AtivoTI getAtivoRelacionado() { return this.ativoRelacionado; }
+
+    public void setId(int id) {
+        if (id > 0) this.id = id;
+        else System.out.println("Erro: ID deve ser positivo.");
+    }
+    public void setTitulo(String titulo) {
+        if (titulo != null && !titulo.trim().isEmpty()) this.titulo = titulo;
+        else System.out.println("Erro: título obrigatório.");
+    }
+    public void setDescricao(String descricao) {
+        if (descricao != null && !descricao.trim().isEmpty()) this.descricao = descricao;
+        else System.out.println("Erro: descrição obrigatória.");
+    }
+    public void setDataAbertura(String dataAbertura) {
+        if (dataAbertura != null && !dataAbertura.trim().isEmpty()) {
+            try {
+                java.time.LocalDate.parse(dataAbertura);
+                this.dataAbertura = dataAbertura;
+            } catch (java.time.format.DateTimeParseException e) {
+                System.out.println("Erro: data deve ser válida (AAAA-MM-DD).");
+            }
+        } else System.out.println("Erro: data obrigatória.");
+    }
+    public void setAtivoRelacionado(AtivoTI ativoRelacionado) {
+        if (ativoRelacionado != null && ativoRelacionado.estaCompleto()) {
+            this.ativoRelacionado = ativoRelacionado;
+            if ("ALTA".equals(this.prioridade)) this.ativoRelacionado.setStatus("Manutenção");
+        } else System.out.println("Erro: não é possível vincular um ativo nulo ou incompleto.");
+    }
+    public void setPrioridade(String prioridade) {
+        if ("BAIXA".equals(prioridade) || "MEDIA".equals(prioridade) || "ALTA".equals(prioridade)) {
+            if ("ALTA".equals(prioridade) && this.ativoRelacionado == null) {
+                System.out.println("Erro: vincule um ativo antes de definir prioridade ALTA.");
+                return;
+            }
+            this.prioridade = prioridade;
+            if ("ALTA".equals(prioridade)) this.ativoRelacionado.setStatus("Manutenção");
+        } else System.out.println("Erro: prioridade inválida.");
+    }
+    public boolean estaCompleto() {
+        return this.id > 0 && this.titulo != null && this.descricao != null
+            && this.prioridade != null && this.dataAbertura != null && this.ativoRelacionado != null;
+    }
+    public void exibirDetalhes() {
+        System.out.println("--- TICKET DE SUPORTE ---");
+        System.out.println("ID: " + this.id + " | Título: " + this.titulo);
+        System.out.println("Descrição: " + this.descricao + " | Prioridade: " + this.prioridade);
+        System.out.println("Abertura: " + this.dataAbertura);
+        if (this.ativoRelacionado != null)
+            System.out.println("Ativo: " + this.ativoRelacionado.getModelo() + " [Status: " + this.ativoRelacionado.getStatus() + "]");
+        else System.out.println("Aviso: nenhum ativo vinculado corretamente.");
+    }
+}
