@@ -1,51 +1,53 @@
 package Techlab;
-import java.util.Scanner;
-import java.util.InputMismatchException;
+import java.util.*;
+import java.nio.file.*;
 import java.time.LocalDate;
 public class Main {
- public static boolean verificarDuplicata(AtivoTI[] inventario,AtivoTI novo){for(AtivoTI a:inventario)if(a!=null&&a.equals(novo))return true;return false;}
- public static boolean verificarMesmoAtivo(ChamadoSuporte a,ChamadoSuporte b){return a!=null&&b!=null&&a.getAtivoRelacionado()!=null&&a.getAtivoRelacionado()==b.getAtivoRelacionado();}
- public static ChamadoSuporte buscarChamado(ChamadoSuporte[] chamados,int id){for(ChamadoSuporte c:chamados)if(c!=null&&c.getId()==id)return c;return null;}
- static void verificar(boolean ok,String nome){if(!ok)throw new AssertionError(nome);System.out.println("[OK] "+nome);}
- static AtivoTI[] inventarioDemo(){return new AtivoTI[]{
-  new Servidor(1,"PAT-001","Dell R740",LocalDate.now(),"Ativo"),
-  new EstacaoTrabalho(2,"PAT-002","HP Z2",LocalDate.now(),"Manutenção"),
-  new DispositivoRede(3,"PAT-003","Cisco Catalyst",LocalDate.now(),"Ativo")};}
- public static void main(String[] args){
-  if(args.length>0&&"--test".equals(args[0])){testar();return;}
-  AtivoService service=new AtivoService();AtivoTI[] inventario=inventarioDemo();
-  int totalTentativas=0;boolean rodando=true;
-  try(Scanner scanner=new Scanner(System.in)){
-   while(rodando&&scanner.hasNext()){
+ private static String ler(Scanner s,String pergunta){System.out.println(pergunta);return s.nextLine().trim();}
+ private static int numero(Scanner s,String pergunta){return Integer.parseInt(ler(s,pergunta));}
+ private static AtivoTI ativo(Scanner s,int id){
+  String tipo=ler(s,"Tipo: 1 Servidor / 2 Estacao / 3 Rede / 4 Impressora"),pat=ler(s,"Patrimonio:"),mod=ler(s,"Modelo:"),data=ler(s,"Data AAAA-MM-DD:"),st=ler(s,"Status: Ativo / Manutenção / Desativado");
+  return switch(tipo){
+   case "1" -> {Servidor a=new Servidor(id,pat,mod,data,st,ler(s,"IP:"),ler(s,"Sistema operacional:"));a.setQuantidadeRAM(numero(s,"RAM GB:"));a.setProcessador(ler(s,"Processador:"));yield a;}
+   case "2" -> {EstacaoTrabalho a=new EstacaoTrabalho(id,pat,mod,data,st,ler(s,"Usuario:"),ler(s,"Departamento:"));a.setMonitorModelo(ler(s,"Monitor:"));yield a;}
+   case "3" -> new DispositivoRede(id,pat,mod,data,st,ler(s,"Tipo de rede:"),numero(s,"Portas:"));
+   case "4" -> new Impressora(id,pat,mod,data,st,numero(s,"Paginas:"));
+   default -> throw new IllegalArgumentException("Tipo invalido");
+  };
+ }
+ private static ChamadoDTO chamado(Scanner s,int id,String data){
+  return new ChamadoDTO(id,ler(s,"Titulo:"),ler(s,"Descricao:"),ler(s,"Prioridade BAIXA / MEDIA / ALTA:").toUpperCase(Locale.ROOT),ler(s,"Status Aberto / Em Atendimento / Fechado:"),data,numero(s,"ID do ativo:"));
+ }
+ public static void main(String[] args)throws Exception{
+  if(args.length>0&&"--test".equals(args[0])){TestesIntegracao.executar();return;}
+  ConexaoSQLite bd=new ConexaoSQLite("techlab.db");bd.inicializar();
+  AtivoRepository ar=new AtivoRepository(bd);ChamadoRepository cr=new ChamadoRepository(bd);int tentativas=0;
+  try(Scanner s=new Scanner(System.in,java.nio.charset.StandardCharsets.UTF_8)){
+   while(true){
+    System.out.println("\nTECHLAB INVENTORY & SERVICE DESK\n1 Cadastrar ativo | 2 Listar | 3 Buscar | 4 Alterar | 5 Excluir\n6 Abrir chamado | 7 Listar chamados | 8 Buscar chamado | 9 Alterar chamado | 10 Excluir chamado\n11 Filtrar e ordenar | 12 Exportar CSV | 13 Custos mensais | 0 Sair");
+    if(!s.hasNextLine())break;
+    String op=s.nextLine().trim();if("0".equals(op))break;
     try{
-     System.out.print("Digite o ID do ativo (0 para sair): ");
-     int id=scanner.nextInt();scanner.nextLine();
-     if(id==0){rodando=false;continue;}
-     AtivoTI ativo=service.buscarPorId(id,inventario);
-     System.out.println("Sucesso: "+ativo.getModelo()+" encontrado.");
-     new ChamadoSuporte(ativo).enviarAlerta("Verificação de rotina concluída.");
-    }catch(InputMismatchException e){System.out.println("Erro: digite um número inteiro.");scanner.nextLine();}
-    catch(EquipamentoNaoEncontradoException e){System.out.println("Erro de negócio: "+e.getMessage());}
-    catch(IllegalArgumentException e){System.out.println("Erro de validação: "+e.getMessage());}
-    finally{totalTentativas++;System.out.println("Operação processada. Tentativas: "+totalTentativas);}
+     switch(op){
+      case "1" -> ar.criar(ativo(s,numero(s,"ID:")));
+      case "2" -> ar.listar().forEach(System.out::println);
+      case "3" -> System.out.println(ar.buscar(numero(s,"ID:")).orElseThrow(()->new EquipamentoNaoEncontradoException("Ativo nao encontrado")));
+      case "4" -> {int id=numero(s,"ID:");AtivoTI antigo=ar.buscar(id).orElseThrow(()->new EquipamentoNaoEncontradoException("Ativo nao encontrado"));AtivoTI novo=ativo(s,id);if("Desativado".equals(antigo.getStatus())&&!"Desativado".equals(novo.getStatus()))throw new StatusAtivoInvalidoException("Desativacao definitiva");ar.atualizar(novo);}
+      case "5" -> ar.excluir(numero(s,"ID:"));
+      case "6" -> {ChamadoDTO c=chamado(s,numero(s,"ID:"),LocalDate.now().toString());cr.criar(c);System.out.println("[ALERTA SERVICE DESK] Chamado aberto: "+c.titulo());}
+      case "7" -> cr.listar().forEach(System.out::println);
+      case "8" -> System.out.println(cr.buscar(numero(s,"ID:")).orElseThrow(()->new IllegalArgumentException("Chamado nao encontrado")));
+      case "9" -> {int id=numero(s,"ID:");ChamadoDTO anterior=cr.buscar(id).orElseThrow(()->new IllegalArgumentException("Chamado nao encontrado"));cr.atualizar(chamado(s,id,anterior.data()));}
+      case "10" -> cr.excluir(numero(s,"ID:"));
+      case "11" -> {String filtro=ler(s,"Texto do modelo, patrimonio ou status:").toLowerCase(Locale.ROOT);ar.listar().stream().filter(a->(a.getModelo()+" "+a.getPatrimonio()+" "+a.getStatus()).toLowerCase(Locale.ROOT).contains(filtro)).sorted(Comparator.comparing(AtivoTI::getModelo)).forEach(System.out::println);}
+      case "12" -> {new PersistenciaCSV().salvar(Path.of("export"),ar.listar(),cr.listar());System.out.println("CSV salvo em export/");}
+      case "13" -> {double total=0;for(AtivoTI a:ar.listar()){double custo=a.calcularCustoManutencaoMensal();total+=custo;System.out.printf("%s: R$ %.2f%n",a.getModelo(),custo);}System.out.printf("Total: R$ %.2f%n",total);}
+      default -> System.out.println("Opcao invalida");
+     }
+    }catch(EquipamentoNaoEncontradoException|IllegalArgumentException|FalhaConexaoBDException|java.io.IOException e){System.out.println("Erro: "+e.getMessage());}
+    finally{System.out.println("Operacao processada. Tentativas: "+(++tentativas));}
    }
   }
-  System.out.println("Sistema encerrado. Total de interações: "+totalTentativas);
- }
- static void testar(){
-  AtivoTI[] a=inventarioDemo();AtivoService s=new AtivoService();
-  try{verificar(s.buscarPorId(1,a)==a[0],"Busca válida");}catch(EquipamentoNaoEncontradoException e){throw new AssertionError(e);}
-  try{s.buscarPorId(999,a);throw new AssertionError("Busca inválida");}catch(EquipamentoNaoEncontradoException e){verificar(true,"Exceção checked");}
-  try{a[0].setStatus("Quebrado");throw new AssertionError("Status");}catch(StatusAtivoInvalidoException e){verificar("Ativo".equals(a[0].getStatus()),"Exceção de status preserva estado");}
-  try{a[0].setModelo("");throw new AssertionError("Modelo");}catch(IllegalArgumentException e){verificar("Dell R740".equals(a[0].getModelo()),"Modelo inválido rejeitado");}
-  try{a[0].setDataAquisicao(LocalDate.now().plusDays(1));throw new AssertionError("Data");}catch(IllegalArgumentException e){verificar(true,"Data futura rejeitada");}
-  try{new ChamadoSuporte((AtivoTI)null);throw new AssertionError("Ativo nulo");}catch(IllegalArgumentException e){verificar(true,"Chamado sem ativo rejeitado");}
-  ChamadoSuporte c=new ChamadoSuporte(101,"Suporte",a[0]);c.enviarAlerta("Teste");
-  verificar("Manutenção".equals(a[0].getStatus()),"Vínculo altera status");
-  verificar(a[0].calcularCustoManutencaoMensal()+a[1].calcularCustoManutencaoMensal()+a[2].calcularCustoManutencaoMensal()==1250,"Custos da Aula 07");
-  verificar(verificarDuplicata(a,new Servidor(4,"PAT-001","Outro",LocalDate.now(),"Ativo")),"Duplicata lógica");
-  a[0].setStatus("Desativado");
-  try{a[0].setStatus("Ativo");throw new AssertionError("Reativação");}catch(StatusAtivoInvalidoException e){verificar(true,"Desativação definitiva");}
-  System.out.println("Testes Aula 07 concluídos.");
+  System.out.println("Sistema encerrado. Total: "+tentativas);
  }
 }

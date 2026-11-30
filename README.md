@@ -1,16 +1,26 @@
 # TechLab Inventory & Service Desk
 
-Projeto acadêmico de Programação Orientada a Objetos e Persistência. Java 21.
+Projeto academico de Programacao Orientada a Objetos e Persistencia. Java 21, SQLite via JDBC, Git e GitHub.
 
-## Aula 07
-Herança, abstração, encapsulamento, exceções personalizadas, busca em array e interface de terminal resiliente.
+## Execucao (Windows)
+Instale JDK 21. Na raiz do repositorio, execute no PowerShell:
+    
+    powershell -ExecutionPolicy Bypass -File executar.ps1
 
-## Compilar e executar
-Na raiz do projeto:
+O script baixa as dependencias do Maven Central, compila e inicia o menu. Para testes:
+    
+    powershell -ExecutionPolicy Bypass -File executar.ps1 -Teste
 
-    javac -encoding UTF-8 -d . *.java
-    java Techlab.Main
-    java Techlab.Main --test
+## Funcionalidades
+CRUD de ativos e chamados, busca por ID, filtro por texto, ordenacao por modelo, custos de manutencao, exportacao CSV. O banco techlab.db e criado automaticamente. Os arquivos CSV sao gravados em export/. Os dados locais e dependencias nao sao versionados.
 
-O histórico Git registra as sete aulas. A Aula 07 utiliza LocalDate, os status Ativo, Manutenção e Desativado, e os custos fixos de R$ 800, R$ 150 e R$ 300 para servidor, estação e rede. Essas regras substituem as regras divergentes das aulas anteriores. A impressora mantém custo didático de R$ 80.
-O menu atual demonstra consulta e tratamento de falhas. A persistência em CSV e banco relacional ainda precisa ser integrada para a entrega final.
+## Arquitetura
+Main (CLI) -> AtivoRepository / ChamadoRepository (DAO) -> IConexaoBD / ConexaoSQLite -> SQLite.
+AtivoTI (abstrata) -> Servidor, EstacaoTrabalho, DispositivoRede, Impressora.
+ChamadoSuporte associa um AtivoTI e implementa INotificavel. DTOs transportam os dados sem efeitos colaterais ao consultar. IPersistencia define o contrato CRUD. PreparedStatement parametriza entradas SQL. Chaves estrangeiras impedem exclusao de ativos com chamados.
+
+## Regras
+Status finais da Aula 07: Ativo, Manutencao (com acento), Desativado. Custos mensais didaticos: servidor 800, estacao 150, rede 300, impressora 80 reais. Os commits das aulas preservam as regras divergentes anteriores. A abertura de chamado coloca o ativo em manutencao. O historico circular de status permanece em memoria, nao e persistido. CSV e uma exportacao local; SQLite e a fonte de dados principal.
+
+## Testes
+TestesIntegracao utiliza banco temporario e verifica CRUD, atributos especializados, duplicidade, integridade referencial, SQL parametrizado, CSV, excecoes e persistencia. O banco real nao e alterado pelos testes.
