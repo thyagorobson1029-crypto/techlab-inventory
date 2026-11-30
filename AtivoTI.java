@@ -1,9 +1,9 @@
 package Techlab;
 import java.time.LocalDate;
 import java.util.Objects;
-public class AtivoTI {
- protected int id;
- protected String codigoPatrimonio, modelo, dataAquisicao, status;
+public abstract class AtivoTI {
+ private int id;
+ private String codigoPatrimonio, modelo, dataAquisicao, status;
  private final String[] historicoStatus=new String[5];
  private int ponteiroHistorico=0,totalHistorico=0;
  public AtivoTI(int id,String patrimonio,String modelo,String data,String status){
@@ -12,6 +12,7 @@ public class AtivoTI {
  public AtivoTI(String patrimonio,String nome){this(1,patrimonio,nome,LocalDate.now().toString(),"Ativo");}
  protected static String texto(String valor){if(valor==null||valor.trim().isEmpty())throw new IllegalArgumentException("Texto obrigatório.");return valor.trim();}
  protected static int positivo(int valor){if(valor<=0)throw new IllegalArgumentException("Valor deve ser positivo.");return valor;}
+ public abstract double calcularCustoManutencaoMensal();
  public int getId(){return this.id;}
  public String getCodigoPatrimonio(){return this.codigoPatrimonio;}
  public String getModelo(){return this.modelo;}
@@ -24,7 +25,7 @@ public class AtivoTI {
  public void setDataAquisicao(String data){this.dataAquisicao=LocalDate.parse(texto(data)).toString();}
  public void setStatus(String status){
   status=texto(status);
-  if(!"Ativo".equals(status)&&!"Em Manutenção".equals(status)&&!"Descartado".equals(status)&&!"ALERTA_CRITICO".equals(status))throw new IllegalArgumentException("Status inválido.");
+  switch(status){case "Ativo": case "Em Manutenção": case "Descartado": break; default: throw new IllegalArgumentException("Status inválido.");}
   if("Descartado".equals(this.status)&&!"Descartado".equals(status))throw new IllegalArgumentException("Descarte definitivo.");
   this.status=status;this.historicoStatus[this.ponteiroHistorico]=status;this.ponteiroHistorico=(this.ponteiroHistorico+1)%5;if(this.totalHistorico<5)this.totalHistorico++;
  }

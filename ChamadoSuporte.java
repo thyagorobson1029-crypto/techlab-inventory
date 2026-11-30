@@ -1,7 +1,7 @@
 package Techlab;
 import java.time.LocalDate;
 import java.util.Objects;
-public class ChamadoSuporte {
+public class ChamadoSuporte implements INotificavel {
  private int id;
  private String titulo,descricao,prioridade,status,dataAbertura;
  private AtivoTI ativoRelacionado;
@@ -23,8 +23,9 @@ public class ChamadoSuporte {
  public void setDescricao(String descricao){this.descricao=AtivoTI.texto(descricao);}
  public void setDataAbertura(String data){this.dataAbertura=LocalDate.parse(AtivoTI.texto(data)).toString();}
  public void setStatus(String status){status=AtivoTI.texto(status);if(!"Aberto".equals(status)&&!"Em Atendimento".equals(status)&&!"Fechado".equals(status))throw new IllegalArgumentException("Status de chamado inválido.");this.status=status;}
- public void setPrioridade(String prioridade){prioridade=AtivoTI.texto(prioridade).toUpperCase(java.util.Locale.ROOT).replace("É","E");if(!"ALTA".equals(prioridade)&&!"MEDIA".equals(prioridade)&&!"BAIXA".equals(prioridade))throw new IllegalArgumentException("Prioridade inválida.");if(this.ativoRelacionado!=null&&"ALTA".equals(prioridade))this.ativoRelacionado.setStatus("ALERTA_CRITICO");this.prioridade=prioridade;}
- public void setAtivoRelacionado(AtivoTI ativo){if(ativo==null)throw new IllegalArgumentException("Ativo obrigatório.");ativo.setStatus("ALTA".equals(this.prioridade)?"ALERTA_CRITICO":"Em Manutenção");this.ativoRelacionado=ativo;}
+ public void setPrioridade(String prioridade){prioridade=AtivoTI.texto(prioridade).toUpperCase(java.util.Locale.ROOT).replace("É","E");if(!"ALTA".equals(prioridade)&&!"MEDIA".equals(prioridade)&&!"BAIXA".equals(prioridade))throw new IllegalArgumentException("Prioridade inválida.");if(this.ativoRelacionado!=null&&"ALTA".equals(prioridade))this.ativoRelacionado.setStatus("Em Manutenção");this.prioridade=prioridade;}
+ public void setAtivoRelacionado(AtivoTI ativo){if(ativo==null)throw new IllegalArgumentException("Ativo obrigatório.");ativo.setStatus("Em Manutenção");this.ativoRelacionado=ativo;}
+ @Override public void enviarNotificacao(String mensagem){System.out.println("[ALERTA SUPORTE]: "+AtivoTI.texto(mensagem));}
  public void imprimirRelatorio(){System.out.println(this);System.out.println(this.ativoRelacionado==null?"Sem ativo vinculado":this.ativoRelacionado);}
  public void exibirDetalhes(){this.imprimirRelatorio();}
  @Override public boolean equals(Object obj){return this==obj||obj instanceof ChamadoSuporte outro&&this.id==outro.id;}

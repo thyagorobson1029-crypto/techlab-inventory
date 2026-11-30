@@ -15,9 +15,13 @@ public class Main {
   Impressora imp=(Impressora)inventario[3];imp.executarImpressao(12);verificar(imp.getContagemPaginas()==12,"Contador de impressão");
   ChamadoSuporte c=new ChamadoSuporte(101,"Instalação de RAM",inventario[1]);
   verificar("Em Manutenção".equals(inventario[1].getStatus()),"Vínculo altera status");
-  c.setPrioridade("ALTA");verificar("ALERTA_CRITICO".equals(inventario[1].getStatus()),"Prioridade crítica");
+  c.setPrioridade("ALTA");verificar("Em Manutenção".equals(inventario[1].getStatus()),"Prioridade alta mantém manutenção");
   c.imprimirRelatorio();
-  verificar(verificarDuplicata(inventario,new AtivoTI("PAT-001","Outro")),"Duplicata por patrimônio");
+  INotificavel notificavel=c;notificavel.enviarNotificacao("Manutenção preventiva");
+  double total=0;for(AtivoTI a:inventario)if(a!=null){double custo=a.calcularCustoManutencaoMensal();total+=custo;System.out.printf("%s: R$ %.2f%n",a.getModelo(),custo);}
+  System.out.printf("Custo total mensal: R$ %.2f%n",total);
+  verificar(total==3268.0,"Soma dos custos mensais");
+  verificar(verificarDuplicata(inventario,new Servidor(5,"PAT-001","Outro","2024-01-01","Ativo",16,"Xeon")),"Duplicata por patrimônio");
   verificar(verificarMesmoAtivo(c,c),"Referência compartilhada");
   verificar(buscarChamado(new ChamadoSuporte[]{c},101)==c,"Busca por ID");
  }
