@@ -1,105 +1,36 @@
 package Techlab;
-
+import java.time.LocalDate;
 import java.util.Objects;
 public class AtivoTI {
-    private int id;
-    private String codigoPatrimonio;
-    private String modelo;
-    private String dataAquisicao;
-    private String status;
-    private final String[] historicoStatus = new String[5];
-    private int ponteiroHistorico = 0;
-    private int totalHistorico = 0;
-
-    public AtivoTI() {}
-
-    public AtivoTI(String codigoPatrimonio, String nome, String status, String dataAquisicao) {
-        this(1, codigoPatrimonio, nome, dataAquisicao, status);
-    }
-    public AtivoTI(String codigoPatrimonio, String nome) {
-        this(codigoPatrimonio, nome, "Ativo", java.time.LocalDate.now().toString());
-    }
-    public String getNome() { return this.getModelo(); }
-    public void setNome(String nome) { this.setModelo(nome); }
-
-    public AtivoTI(int id, String codigoPatrimonio, String modelo, String dataAquisicao, String status) {
-        this.setId(id);
-        this.setCodigoPatrimonio(codigoPatrimonio);
-        this.setModelo(modelo);
-        this.setDataAquisicao(dataAquisicao);
-        this.setStatus(status);
-        if (!this.estaCompleto()) throw new IllegalArgumentException("Dados do ativo incompletos.");
-    }
-
-    public int getId() { return this.id; }
-    public String getCodigoPatrimonio() { return this.codigoPatrimonio; }
-    public String getModelo() { return this.modelo; }
-    public String getDataAquisicao() { return this.dataAquisicao; }
-    public String getStatus() { return this.status; }
-
-    public void setId(int id) {
-        if (id > 0) this.id = id;
-        else System.out.println("Erro: ID deve ser positivo.");
-    }
-    public void setCodigoPatrimonio(String codigoPatrimonio) {
-        if (codigoPatrimonio != null && !codigoPatrimonio.trim().isEmpty())
-            this.codigoPatrimonio = codigoPatrimonio;
-        else System.out.println("Erro: patrimônio obrigatório.");
-    }
-    public void setModelo(String modelo) {
-        if (modelo != null && !modelo.trim().isEmpty()) this.modelo = modelo;
-        else System.out.println("Erro: modelo obrigatório.");
-    }
-    public void setDataAquisicao(String dataAquisicao) {
-        if (dataAquisicao != null && !dataAquisicao.trim().isEmpty()) {
-            try {
-                java.time.LocalDate.parse(dataAquisicao);
-                this.dataAquisicao = dataAquisicao;
-            } catch (java.time.format.DateTimeParseException e) {
-                System.out.println("Erro: data deve ser válida (AAAA-MM-DD).");
-            }
-        } else System.out.println("Erro: data obrigatória.");
-    }
-    public void setStatus(String status) {
-        if ("Descartado".equals(this.status) && !"Descartado".equals(status)) {
-            System.out.print("Erro: ativo descartado não pode mudar de status.\n");
-        } else if ("Ativo".equals(status) || "Em Manutenção".equals(status) || "Descartado".equals(status)) {
-            this.status = status;
-            this.historicoStatus[this.ponteiroHistorico] = status;
-            this.ponteiroHistorico++;
-            if (this.ponteiroHistorico == 5) this.ponteiroHistorico = 0;
-            if (this.totalHistorico < 5) this.totalHistorico++;
-        } else System.out.print("Erro: Status '" + status + "' é inválido para o sistema.\n");
-    }
-    public String[] getHistoricoStatus() {
-        String[] copia = new String[this.totalHistorico];
-        int inicio = (this.ponteiroHistorico - this.totalHistorico + 5) % 5;
-        for (int i = 0; i < this.totalHistorico; i++) {
-            copia[i] = this.historicoStatus[(inicio + i) % 5];
-        }
-        return copia;
-    }
-    public boolean estaCompleto() {
-        return this.id > 0 && this.codigoPatrimonio != null && this.modelo != null
-            && this.dataAquisicao != null && this.status != null;
-    }
-    public boolean possuiGarantia(int anoAtual) {
-        if (this.dataAquisicao == null) return false;
-        int anos = anoAtual - java.time.LocalDate.parse(this.dataAquisicao).getYear();
-        return anos >= 0 && anos < 3;
-    }
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof AtivoTI)) return false;
-        AtivoTI outro = (AtivoTI) obj;
-        return this.codigoPatrimonio != null && Objects.equals(this.codigoPatrimonio, outro.codigoPatrimonio);
-    }
-    @Override
-    public int hashCode() { return Objects.hash(this.codigoPatrimonio); }
-
-    @Override
-    public String toString() {
-        return String.format("Ativo: %s | Nome: %s | Status: %s | Adquirido em: %s", this.codigoPatrimonio, this.modelo, this.status, this.dataAquisicao);
-    }
+ protected int id;
+ protected String codigoPatrimonio, modelo, dataAquisicao, status;
+ private final String[] historicoStatus=new String[5];
+ private int ponteiroHistorico=0,totalHistorico=0;
+ public AtivoTI(int id,String patrimonio,String modelo,String data,String status){
+  this.setId(id);this.setCodigoPatrimonio(patrimonio);this.setModelo(modelo);this.setDataAquisicao(data);this.setStatus(status);
+ }
+ public AtivoTI(String patrimonio,String nome){this(1,patrimonio,nome,LocalDate.now().toString(),"Ativo");}
+ protected static String texto(String valor){if(valor==null||valor.trim().isEmpty())throw new IllegalArgumentException("Texto obrigatório.");return valor.trim();}
+ protected static int positivo(int valor){if(valor<=0)throw new IllegalArgumentException("Valor deve ser positivo.");return valor;}
+ public int getId(){return this.id;}
+ public String getCodigoPatrimonio(){return this.codigoPatrimonio;}
+ public String getModelo(){return this.modelo;}
+ public String getNome(){return this.modelo;}
+ public String getDataAquisicao(){return this.dataAquisicao;}
+ public String getStatus(){return this.status;}
+ public void setId(int id){this.id=positivo(id);}
+ public void setCodigoPatrimonio(String codigoPatrimonio){this.codigoPatrimonio=texto(codigoPatrimonio);}
+ public void setModelo(String modelo){this.modelo=texto(modelo);}
+ public void setDataAquisicao(String data){this.dataAquisicao=LocalDate.parse(texto(data)).toString();}
+ public void setStatus(String status){
+  status=texto(status);
+  if(!"Ativo".equals(status)&&!"Em Manutenção".equals(status)&&!"Descartado".equals(status)&&!"ALERTA_CRITICO".equals(status))throw new IllegalArgumentException("Status inválido.");
+  if("Descartado".equals(this.status)&&!"Descartado".equals(status))throw new IllegalArgumentException("Descarte definitivo.");
+  this.status=status;this.historicoStatus[this.ponteiroHistorico]=status;this.ponteiroHistorico=(this.ponteiroHistorico+1)%5;if(this.totalHistorico<5)this.totalHistorico++;
+ }
+ public String[] getHistoricoStatus(){String[] copia=new String[this.totalHistorico];for(int i=0;i<copia.length;i++)copia[i]=this.historicoStatus[(this.ponteiroHistorico-this.totalHistorico+5+i)%5];return copia;}
+ public boolean possuiGarantia(int ano){int idade=ano-LocalDate.parse(this.dataAquisicao).getYear();return idade>=0&&idade<3;}
+ @Override public boolean equals(Object obj){return this==obj||obj instanceof AtivoTI outro&&Objects.equals(this.codigoPatrimonio,outro.codigoPatrimonio);}
+ @Override public int hashCode(){return Objects.hash(this.codigoPatrimonio);}
+ @Override public String toString(){return "[ID: "+this.id+" | Patrimônio: "+this.codigoPatrimonio+" | Modelo: "+this.modelo+" | Status: "+this.status+"]";}
 }
