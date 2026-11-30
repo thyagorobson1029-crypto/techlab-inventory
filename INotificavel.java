@@ -1,4 +1,5 @@
 package Techlab;
 public interface INotificavel {
- void enviarNotificacao(String mensagem);
+ void enviarAlerta(String mensagem);
+ default void enviarNotificacao(String mensagem){this.enviarAlerta(mensagem);}
 }

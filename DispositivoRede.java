@@ -14,6 +14,7 @@ public class DispositivoRede extends AtivoTI {
  }
  public String getTipoDispositivo(){return this.tipoDispositivo;}
  public void setTipoDispositivo(String tipo){this.tipoDispositivo=texto(tipo);}
- @Override public double calcularCustoManutencaoMensal(){return 50.0*this.quantidadePortas;}
+ public DispositivoRede(int id,String pat,String mod,java.time.LocalDate data,String st){this(id,pat,mod,java.util.Objects.requireNonNull(data,"Data obrigatória").toString(),st,"Switch",24);}
+ @Override public double calcularCustoManutencaoMensal(){return 300.0;}
  @Override public String toString(){return super.toString()+" | DispositivoRede: "+this.quantidadePortas+" portas";}
 }

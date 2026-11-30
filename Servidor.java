@@ -17,6 +17,7 @@ public class Servidor extends AtivoTI {
  public String getProcessador(){return this.processador;}
  public void setQuantidadeRAM(int ram){this.quantidadeRAM=positivo(ram);}
  public void setProcessador(String cpu){this.processador=texto(cpu);}
- @Override public double calcularCustoManutencaoMensal(){return 500.0+this.quantidadeRAM*10.5;}
+ public Servidor(int id,String pat,String mod,java.time.LocalDate data,String st){this(id,pat,mod,java.util.Objects.requireNonNull(data,"Data obrigatória").toString(),st,16,"Não informado");}
+ @Override public double calcularCustoManutencaoMensal(){return 800.0;}
  @Override public String toString(){return super.toString()+" | Servidor: "+this.ipEstatico+" | "+this.sistemaOperacional;}
 }

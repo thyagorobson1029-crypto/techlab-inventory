@@ -11,6 +11,7 @@ public class EstacaoTrabalho extends AtivoTI {
  public String getDepartamento(){return this.departamento;}
  public String getMonitorModelo(){return this.monitorModelo;}
  public void setMonitorModelo(String monitor){this.monitorModelo=texto(monitor);}
- @Override public double calcularCustoManutencaoMensal(){return 120.0;}
+ public EstacaoTrabalho(int id,String pat,String mod,java.time.LocalDate data,String st){this(id,pat,mod,java.util.Objects.requireNonNull(data,"Data obrigatória").toString(),st,"Não informado","Não informado");}
+ @Override public double calcularCustoManutencaoMensal(){return 150.0;}
  @Override public String toString(){return super.toString()+" | EstacaoTrabalho: "+this.usuarioAlocado+" | "+this.departamento;}
 }
