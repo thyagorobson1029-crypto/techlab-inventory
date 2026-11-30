@@ -4,6 +4,9 @@ public class AtivoTI {
     private String modelo;
     private String dataAquisicao;
     private String status;
+    private final String[] historicoStatus = new String[5];
+    private int ponteiroHistorico = 0;
+    private int totalHistorico = 0;
 
     public AtivoTI() {}
 
@@ -46,9 +49,23 @@ public class AtivoTI {
         } else System.out.println("Erro: data obrigatória.");
     }
     public void setStatus(String status) {
-        if ("Disponível".equals(status) || "Em Uso".equals(status) || "Manutenção".equals(status))
+        if ("Descartado".equals(this.status) && !"Descartado".equals(status)) {
+            System.out.print("Erro: ativo descartado não pode mudar de status.\n");
+        } else if ("Ativo".equals(status) || "Em Manutenção".equals(status) || "Descartado".equals(status)) {
             this.status = status;
-        else System.out.println("Erro: Status '" + status + "' é inválido para o sistema.");
+            this.historicoStatus[this.ponteiroHistorico] = status;
+            this.ponteiroHistorico++;
+            if (this.ponteiroHistorico == 5) this.ponteiroHistorico = 0;
+            if (this.totalHistorico < 5) this.totalHistorico++;
+        } else System.out.print("Erro: Status '" + status + "' é inválido para o sistema.\n");
+    }
+    public String[] getHistoricoStatus() {
+        String[] copia = new String[this.totalHistorico];
+        int inicio = (this.ponteiroHistorico - this.totalHistorico + 5) % 5;
+        for (int i = 0; i < this.totalHistorico; i++) {
+            copia[i] = this.historicoStatus[(inicio + i) % 5];
+        }
+        return copia;
     }
     public boolean estaCompleto() {
         return this.id > 0 && this.codigoPatrimonio != null && this.modelo != null

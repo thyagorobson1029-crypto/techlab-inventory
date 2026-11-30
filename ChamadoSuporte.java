@@ -6,6 +6,22 @@ public class ChamadoSuporte {
     private String dataAbertura;
     private AtivoTI ativoRelacionado;
 
+    public ChamadoSuporte() {}
+    public ChamadoSuporte(int id, String titulo, String descricao, String prioridade) {
+        this.setId(id);
+        this.setTitulo(titulo);
+        this.setDescricao(descricao);
+        this.setDataAbertura(java.time.LocalDate.now().toString());
+        this.ativoRelacionado = null;
+        if ("ALTA".equalsIgnoreCase(prioridade)) {
+            this.prioridade = "ALTA";
+        } else {
+            this.setPrioridade(prioridade == null ? null : prioridade.toUpperCase(java.util.Locale.ROOT));
+        }
+        if (this.id <= 0 || this.titulo == null || this.descricao == null || this.prioridade == null)
+            throw new IllegalArgumentException("Dados do chamado inválidos.");
+    }
+
     public int getId() { return this.id; }
     public String getTitulo() { return this.titulo; }
     public String getDescricao() { return this.descricao; }
@@ -38,7 +54,7 @@ public class ChamadoSuporte {
     public void setAtivoRelacionado(AtivoTI ativoRelacionado) {
         if (ativoRelacionado != null && ativoRelacionado.estaCompleto()) {
             this.ativoRelacionado = ativoRelacionado;
-            if ("ALTA".equals(this.prioridade)) this.ativoRelacionado.setStatus("Manutenção");
+            if ("ALTA".equals(this.prioridade)) this.ativoRelacionado.setStatus("Em Manutenção");
         } else System.out.println("Erro: não é possível vincular um ativo nulo ou incompleto.");
     }
     public void setPrioridade(String prioridade) {
@@ -48,7 +64,7 @@ public class ChamadoSuporte {
                 return;
             }
             this.prioridade = prioridade;
-            if ("ALTA".equals(prioridade)) this.ativoRelacionado.setStatus("Manutenção");
+            if ("ALTA".equals(prioridade)) this.ativoRelacionado.setStatus("Em Manutenção");
         } else System.out.println("Erro: prioridade inválida.");
     }
     public boolean estaCompleto() {

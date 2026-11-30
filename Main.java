@@ -10,8 +10,8 @@ public class Main {
             AtivoTI ativo = null;
             String opcao;
             do {
-                System.out.println("\n=== TECHLAB - AULA 02 ===");
-                System.out.println("1 - Cadastrar ativo\n2 - Exibir ativo\n3 - Demonstrar chamado\n0 - Sair");
+                System.out.println("\n=== TECHLAB - AULA 03 ===");
+                System.out.println("1 - Cadastrar ativo\n2 - Exibir ativo\n3 - Demonstrar chamado\n4 - Histórico de status\n0 - Sair");
                 if (!scanner.hasNextLine()) break;
                 opcao = scanner.nextLine().trim();
                 switch (opcao) {
@@ -21,7 +21,7 @@ public class Main {
                             System.out.println("Patrimônio:"); String patrimonio = scanner.nextLine();
                             System.out.println("Modelo:"); String modelo = scanner.nextLine();
                             System.out.println("Data (AAAA-MM-DD):"); String data = scanner.nextLine();
-                            System.out.println("Status (Disponível, Em Uso, Manutenção):"); String status = scanner.nextLine();
+                            System.out.println("Status (Ativo, Em Manutenção, Descartado):"); String status = scanner.nextLine();
                             AtivoTI novo = new AtivoTI(id, patrimonio, modelo, data, status);
                             ativo = novo;
                             System.out.println("Ativo cadastrado: " + ativo);
@@ -37,6 +37,10 @@ public class Main {
                             chamado.setPrioridade("ALTA");
                             chamado.exibirDetalhes();
                         }
+                        break;
+                    case "4":
+                        if (ativo == null) System.out.print("Nenhum ativo cadastrado.\n");
+                        else for (String registro : ativo.getHistoricoStatus()) System.out.print(registro + "\n");
                         break;
                     case "0": System.out.println("Encerrando."); break;
                     default: System.out.println("Opção inválida.");
@@ -58,8 +62,46 @@ public class Main {
         if (!condicao) throw new AssertionError(teste);
         System.out.println("[OK] " + teste);
     }
+    public static boolean verificarMesmoAtivo(ChamadoSuporte c1, ChamadoSuporte c2) {
+        return c1 != null && c2 != null && c1.getAtivoRelacionado() != null
+            && c1.getAtivoRelacionado() == c2.getAtivoRelacionado();
+    }
+
+    private static void testarReferencias() {
+        AtivoTI servidor = new AtivoTI(1, "SRV-DELL-01", "PowerEdge R740", "2023-05-20", "Ativo");
+        ChamadoSuporte c1 = new ChamadoSuporte(101, "Falha de Hardware", "Troca de ventoinha", "Baixa");
+        ChamadoSuporte c2 = new ChamadoSuporte(102, "Dúvida Software", "Como usar o Word", "Baixa");
+        verificar(!verificarMesmoAtivo(c1, c2), "Duas referências nulas não representam um ativo");
+        if (c2.getAtivoRelacionado() == null)
+            System.out.print("Segurança: chamado sem ativo. Operação abortada para evitar NPE.\n");
+        c1.setAtivoRelacionado(servidor);
+        c2.setAtivoRelacionado(servidor);
+        verificar(verificarMesmoAtivo(c1, c2), "Mesma instância no Heap");
+        if (c1.getAtivoRelacionado() != null) c1.getAtivoRelacionado().setStatus("Em Manutenção");
+        verificar("Em Manutenção".equals(servidor.getStatus()), "Mutação compartilhada");
+        AtivoTI outro = new AtivoTI(1, "SRV-DELL-01", "PowerEdge R740", "2023-05-20", "Ativo");
+        c2.setAtivoRelacionado(outro);
+        verificar(!verificarMesmoAtivo(c1, c2), "Dados iguais não significam mesma instância");
+        servidor.setStatus("Ativo");
+        servidor.setStatus("Em Manutenção");
+        servidor.setStatus("Ativo");
+        servidor.setStatus("Em Manutenção");
+        servidor.setStatus("Ativo");
+        String[] h = servidor.getHistoricoStatus();
+        verificar(h.length == 5 && "Ativo".equals(h[0]) && "Em Manutenção".equals(h[1])
+            && "Ativo".equals(h[2]) && "Em Manutenção".equals(h[3]) && "Ativo".equals(h[4]), "Buffer circular em ordem cronológica");
+        h[0] = "Falso";
+        verificar("Ativo".equals(servidor.getHistoricoStatus()[0]), "Histórico protegido contra alteração externa");
+        servidor.setStatus(null);
+        verificar(java.util.Arrays.equals(servidor.getHistoricoStatus(), new String[]{"Ativo","Em Manutenção","Ativo","Em Manutenção","Ativo"}), "Status inválido não entra no histórico");
+        servidor.setStatus("Descartado");
+        servidor.setStatus("Ativo");
+        verificar("Descartado".equals(servidor.getStatus()), "Descarte definitivo");
+    }
+
     private static void testar() {
-        AtivoTI ativo = new AtivoTI(101, "PAT-001", "Dell PowerEdge", "2025-05-10", "Disponível");
+        testarReferencias();
+        AtivoTI ativo = new AtivoTI(101, "PAT-001", "Dell PowerEdge", "2025-05-10", "Ativo");
         ativo.setId(0);
         verificar(ativo.getId() == 101, "ID zero rejeitado");
         ativo.setCodigoPatrimonio("");
@@ -67,14 +109,14 @@ public class Main {
         verificar("PAT-001".equals(ativo.getCodigoPatrimonio()) && "Dell PowerEdge".equals(ativo.getModelo()), "Textos inválidos rejeitados");
         ativo.setStatus("Quebrado");
         ativo.setStatus(null);
-        verificar("Disponível".equals(ativo.getStatus()), "Status inválido e nulo rejeitados");
+        verificar("Ativo".equals(ativo.getStatus()), "Status inválido e nulo rejeitados");
         ChamadoSuporte chamado = criarChamado(ativo);
         chamado.setAtivoRelacionado(null);
         verificar(chamado.getAtivoRelacionado() == ativo, "Referência preservada");
         chamado.setPrioridade("ALTA");
-        verificar("Manutenção".equals(ativo.getStatus()), "Prioridade ALTA altera ativo");
-        ativo.setStatus("Em Uso");
-        verificar("Em Uso".equals(chamado.getAtivoRelacionado().getStatus()), "Referência compartilhada");
+        verificar("Em Manutenção".equals(ativo.getStatus()), "Prioridade ALTA altera ativo");
+        ativo.setStatus("Ativo");
+        verificar("Ativo".equals(chamado.getAtivoRelacionado().getStatus()), "Referência compartilhada");
         verificar(chamado.estaCompleto(), "Chamado completo");
         verificar(ativo.possuiGarantia(2026) && !ativo.possuiGarantia(2028), "Garantia preservada");
         ChamadoSuporte semAtivo = new ChamadoSuporte();
@@ -85,6 +127,6 @@ public class Main {
         catch (IllegalArgumentException e) { rejeitado = true; }
         verificar(rejeitado, "Construtor rejeita ativo incompleto");
         chamado.exibirDetalhes();
-        System.out.println("Todos os testes da Aula 02 passaram.");
+        System.out.println("Todos os testes da Aula 03 passaram.");
     }
 }
