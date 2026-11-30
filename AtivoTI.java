@@ -1,3 +1,6 @@
+package Techlab;
+
+import java.util.Objects;
 public class AtivoTI {
     private int id;
     private String codigoPatrimonio;
@@ -9,6 +12,15 @@ public class AtivoTI {
     private int totalHistorico = 0;
 
     public AtivoTI() {}
+
+    public AtivoTI(String codigoPatrimonio, String nome, String status, String dataAquisicao) {
+        this(1, codigoPatrimonio, nome, dataAquisicao, status);
+    }
+    public AtivoTI(String codigoPatrimonio, String nome) {
+        this(codigoPatrimonio, nome, "Ativo", java.time.LocalDate.now().toString());
+    }
+    public String getNome() { return this.getModelo(); }
+    public void setNome(String nome) { this.setModelo(nome); }
 
     public AtivoTI(int id, String codigoPatrimonio, String modelo, String dataAquisicao, String status) {
         this.setId(id);
@@ -77,8 +89,17 @@ public class AtivoTI {
         return anos >= 0 && anos < 3;
     }
     @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof AtivoTI)) return false;
+        AtivoTI outro = (AtivoTI) obj;
+        return this.codigoPatrimonio != null && Objects.equals(this.codigoPatrimonio, outro.codigoPatrimonio);
+    }
+    @Override
+    public int hashCode() { return Objects.hash(this.codigoPatrimonio); }
+
+    @Override
     public String toString() {
-        return String.format("[ID: %d] PAT: %s | MOD: %s | STATUS: %s",
-            this.id, this.codigoPatrimonio, this.modelo, this.status);
+        return String.format("Ativo: %s | Nome: %s | Status: %s | Adquirido em: %s", this.codigoPatrimonio, this.modelo, this.status, this.dataAquisicao);
     }
 }

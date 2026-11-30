@@ -1,22 +1,38 @@
+package Techlab;
+
+import java.util.Objects;
 public class ChamadoSuporte {
     private int id;
     private String titulo;
     private String descricao;
     private String prioridade;
+    private String status = "Aberto";
     private String dataAbertura;
     private AtivoTI ativoRelacionado;
 
     public ChamadoSuporte() {}
-    public ChamadoSuporte(int id, String titulo, String descricao, String prioridade) {
+    public ChamadoSuporte(int id, String titulo) {
+        this(id, titulo, "MEDIA", "Aberto");
+    }
+    public String getStatus() { return this.status; }
+    public void setStatus(String status) {
+        if ("Aberto".equals(status) || "Em Atendimento".equals(status) || "Fechado".equals(status)) this.status = status;
+        else System.out.print("Erro: status de chamado inválido.\n");
+    }
+    public ChamadoSuporte(int id, String titulo, String prioridade, String status) {
+        this(id, titulo, "Descrição pendente", prioridade, status);
+    }
+    public ChamadoSuporte(int id, String titulo, String descricao, String prioridade, String status) {
         this.setId(id);
         this.setTitulo(titulo);
         this.setDescricao(descricao);
         this.setDataAbertura(java.time.LocalDate.now().toString());
         this.ativoRelacionado = null;
+        this.setStatus(status);
         if ("ALTA".equalsIgnoreCase(prioridade)) {
             this.prioridade = "ALTA";
         } else {
-            this.setPrioridade(prioridade == null ? null : prioridade.toUpperCase(java.util.Locale.ROOT));
+            this.setPrioridade(prioridade == null ? null : prioridade.toUpperCase(java.util.Locale.ROOT).replace("É", "E"));
         }
         if (this.id <= 0 || this.titulo == null || this.descricao == null || this.prioridade == null)
             throw new IllegalArgumentException("Dados do chamado inválidos.");
@@ -70,6 +86,20 @@ public class ChamadoSuporte {
     public boolean estaCompleto() {
         return this.id > 0 && this.titulo != null && this.descricao != null
             && this.prioridade != null && this.dataAbertura != null && this.ativoRelacionado != null;
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof ChamadoSuporte)) return false;
+        ChamadoSuporte outro = (ChamadoSuporte) obj;
+        return this.id > 0 && this.id == outro.id;
+    }
+    @Override
+    public int hashCode() { return Objects.hash(this.id); }
+    @Override
+    public String toString() {
+        String prioridadeExibida = "MEDIA".equals(this.prioridade) ? "Média" : this.prioridade;
+        return String.format("[CHAMADO #%d] - %s | %s | %s", this.id, this.titulo, prioridadeExibida, this.status);
     }
     public void exibirDetalhes() {
         System.out.println("--- TICKET DE SUPORTE ---");

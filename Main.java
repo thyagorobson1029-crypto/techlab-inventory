@@ -1,3 +1,5 @@
+package Techlab;
+
 import java.util.Scanner;
 
 public class Main {
@@ -8,10 +10,14 @@ public class Main {
         }
         try (Scanner scanner = new Scanner(System.in)) {
             AtivoTI ativo = null;
+            AtivoTI[] inventario = new AtivoTI[5];
+            ChamadoSuporte[] chamados = new ChamadoSuporte[5];
+            int totalAtivos = 0;
+            int totalChamados = 0;
             String opcao;
             do {
-                System.out.println("\n=== TECHLAB - AULA 03 ===");
-                System.out.println("1 - Cadastrar ativo\n2 - Exibir ativo\n3 - Demonstrar chamado\n4 - Histórico de status\n0 - Sair");
+                System.out.println("\n=== TECHLAB - AULA 04 ===");
+                System.out.println("1 - Cadastrar ativo\n2 - Exibir ativo\n3 - Demonstrar chamado\n4 - Histórico de status\n5 - Buscar chamado por ID\n0 - Sair");
                 if (!scanner.hasNextLine()) break;
                 opcao = scanner.nextLine().trim();
                 switch (opcao) {
@@ -23,8 +29,15 @@ public class Main {
                             System.out.println("Data (AAAA-MM-DD):"); String data = scanner.nextLine();
                             System.out.println("Status (Ativo, Em Manutenção, Descartado):"); String status = scanner.nextLine();
                             AtivoTI novo = new AtivoTI(id, patrimonio, modelo, data, status);
-                            ativo = novo;
-                            System.out.println("Ativo cadastrado: " + ativo);
+                            if (verificarDuplicata(inventario, novo)) {
+                                System.out.println("ALERTA: patrimônio duplicado.");
+                            } else if (totalAtivos == inventario.length) {
+                                System.out.println("Inventário cheio.");
+                            } else {
+                                inventario[totalAtivos++] = novo;
+                                ativo = novo;
+                                System.out.println("Ativo cadastrado: " + ativo);
+                            }
                         } catch (IllegalArgumentException e) {
                             System.out.println("Cadastro não realizado: " + e.getMessage());
                         }
@@ -33,14 +46,30 @@ public class Main {
                     case "3":
                         if (ativo == null) System.out.println("Cadastre um ativo primeiro.");
                         else {
-                            ChamadoSuporte chamado = criarChamado(ativo);
-                            chamado.setPrioridade("ALTA");
-                            chamado.exibirDetalhes();
+                            if (totalChamados == chamados.length) {
+                                System.out.println("Limite de chamados atingido.");
+                            } else {
+                                ChamadoSuporte chamado = criarChamado(ativo);
+                                chamado.setId(totalChamados + 1);
+                                chamado.setPrioridade("ALTA");
+                                chamados[totalChamados++] = chamado;
+                                chamado.exibirDetalhes();
+                            }
                         }
                         break;
                     case "4":
                         if (ativo == null) System.out.print("Nenhum ativo cadastrado.\n");
                         else for (String registro : ativo.getHistoricoStatus()) System.out.print(registro + "\n");
+                        break;
+                    case "5":
+                        System.out.print("ID do chamado:\n");
+                        try {
+                            int busca = Integer.parseInt(scanner.nextLine().trim());
+                            ChamadoSuporte encontrado = buscarChamado(chamados, busca);
+                            System.out.println(encontrado == null ? "Chamado não encontrado." : encontrado.toString());
+                        } catch (NumberFormatException e) {
+                            System.out.println("ID inválido.");
+                        }
                         break;
                     case "0": System.out.println("Encerrando."); break;
                     default: System.out.println("Opção inválida.");
@@ -69,8 +98,8 @@ public class Main {
 
     private static void testarReferencias() {
         AtivoTI servidor = new AtivoTI(1, "SRV-DELL-01", "PowerEdge R740", "2023-05-20", "Ativo");
-        ChamadoSuporte c1 = new ChamadoSuporte(101, "Falha de Hardware", "Troca de ventoinha", "Baixa");
-        ChamadoSuporte c2 = new ChamadoSuporte(102, "Dúvida Software", "Como usar o Word", "Baixa");
+        ChamadoSuporte c1 = new ChamadoSuporte(101, "Falha de Hardware", "Troca de ventoinha", "Baixa", "Aberto");
+        ChamadoSuporte c2 = new ChamadoSuporte(102, "Dúvida Software", "Como usar o Word", "Baixa", "Aberto");
         verificar(!verificarMesmoAtivo(c1, c2), "Duas referências nulas não representam um ativo");
         if (c2.getAtivoRelacionado() == null)
             System.out.print("Segurança: chamado sem ativo. Operação abortada para evitar NPE.\n");
@@ -99,7 +128,46 @@ public class Main {
         verificar("Descartado".equals(servidor.getStatus()), "Descarte definitivo");
     }
 
+    public static boolean verificarDuplicata(AtivoTI[] inventario, AtivoTI novoAtivo) {
+        if (inventario == null || novoAtivo == null) return false;
+        for (AtivoTI item : inventario) {
+            if (item != null && item.equals(novoAtivo)) return true;
+        }
+        return false;
+    }
+
+    public static ChamadoSuporte buscarChamado(ChamadoSuporte[] chamados, int id) {
+        if (chamados != null) {
+            for (ChamadoSuporte chamado : chamados) {
+                if (chamado != null && chamado.getId() == id) return chamado;
+            }
+        }
+        return null;
+    }
+
+    private static void testarPadronizacao() {
+        AtivoTI a1 = new AtivoTI("LAB01", "Workstation Dell");
+        AtivoTI a2 = new AtivoTI("LAB01", "Outro modelo", "Em Manutenção", "2023-10-10");
+        AtivoTI a3 = new AtivoTI("LAB02", "Notebook");
+        verificar(a1 != a2 && a1.equals(a2) && a2.equals(a1), "Igualdade lógica por patrimônio");
+        verificar(a1.hashCode() == a2.hashCode(), "Contrato hashCode de ativos");
+        verificar(!a1.equals(null) && !a1.equals(a3) && !a1.equals("LAB01"), "Igualdade segura");
+        verificar("Ativo".equals(a1.getStatus()) && java.time.LocalDate.now().toString().equals(a1.getDataAquisicao()), "Construtor simplificado do ativo");
+        AtivoTI[] inventario = new AtivoTI[5];
+        inventario[0] = a1;
+        verificar(verificarDuplicata(inventario, a2) && !verificarDuplicata(inventario, a3), "Detector de duplicatas no array fixo");
+        ChamadoSuporte c1 = new ChamadoSuporte(101, "Falha");
+        ChamadoSuporte c2 = new ChamadoSuporte(101, "Outro título", "Alta", "Aberto");
+        verificar(c1.equals(c2) && c1.hashCode() == c2.hashCode() && !c1.equals(null), "Igualdade e hashCode de chamados");
+        verificar("[CHAMADO #101] - Falha | Média | Aberto".equals(c1.toString()), "Representação padronizada do chamado");
+        ChamadoSuporte[] chamados = new ChamadoSuporte[5];
+        chamados[2] = c1;
+        verificar(buscarChamado(chamados, 101) == c1 && buscarChamado(chamados, 999) == null, "Busca de chamado por ID");
+        verificar(a1.toString().contains("Nome: Workstation Dell"), "Representação do ativo");
+    }
+
     private static void testar() {
+        testarPadronizacao();
         testarReferencias();
         AtivoTI ativo = new AtivoTI(101, "PAT-001", "Dell PowerEdge", "2025-05-10", "Ativo");
         ativo.setId(0);
@@ -127,6 +195,6 @@ public class Main {
         catch (IllegalArgumentException e) { rejeitado = true; }
         verificar(rejeitado, "Construtor rejeita ativo incompleto");
         chamado.exibirDetalhes();
-        System.out.println("Todos os testes da Aula 03 passaram.");
+        System.out.println("Todos os testes da Aula 04 passaram.");
     }
 }
