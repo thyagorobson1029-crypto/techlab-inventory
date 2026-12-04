@@ -43,12 +43,12 @@ public class Main {
     String op=s.nextLine().trim();if("0".equals(op))break;
     try{
      switch(op){
-      case "1" -> ar.criar(ativo(s,numero(s,"ID:")));
+      case "1" -> {int id=ar.criarAutomatico(ativo(s,1));System.out.println("Ativo cadastrado. ID: "+id);}
       case "2" -> ar.listar().forEach(System.out::println);
       case "3" -> System.out.println(ar.buscar(numero(s,"ID:")).orElseThrow(()->new EquipamentoNaoEncontradoException("Ativo nao encontrado")));
       case "4" -> {int id=numero(s,"ID:");AtivoTI antigo=ar.buscar(id).orElseThrow(()->new EquipamentoNaoEncontradoException("Ativo nao encontrado"));AtivoTI novo=ativo(s,id);if("Desativado".equals(antigo.getStatus())&&!"Desativado".equals(novo.getStatus()))throw new StatusAtivoInvalidoException("Desativacao definitiva");ar.atualizar(novo);}
       case "5" -> ar.excluir(numero(s,"ID:"));
-      case "6" -> {ChamadoDTO c=chamado(s,numero(s,"ID:"),LocalDate.now().toString());cr.criar(c);System.out.println("[ALERTA SERVICE DESK] Chamado aberto: "+c.titulo());}
+      case "6" -> {ChamadoDTO c=chamado(s,1,LocalDate.now().toString());int id=cr.criarAutomatico(c);System.out.println("[ALERTA SERVICE DESK] Chamado aberto: "+c.titulo()+" | ID: "+id);}
       case "7" -> cr.listar().forEach(System.out::println);
       case "8" -> System.out.println(cr.buscar(numero(s,"ID:")).orElseThrow(()->new IllegalArgumentException("Chamado nao encontrado")));
       case "9" -> {int id=numero(s,"ID:");ChamadoDTO anterior=cr.buscar(id).orElseThrow(()->new IllegalArgumentException("Chamado nao encontrado"));cr.atualizar(chamado(s,id,anterior.data()));}

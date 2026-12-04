@@ -42,7 +42,7 @@ public class TestesIntegracao{
    AtivoRepository reaberto=new AtivoRepository(new ConexaoSQLite(arquivo));ok(reaberto.listar().size()==4,"Persistencia apos nova conexao");
    cr.excluir(1);ar.excluir(1);ok(cr.listar().isEmpty()&&ar.buscar(1).isEmpty(),"Exclusao de chamado e ativo");
    try{new AtivoService().buscarPorId(999,ar.listar().toArray(AtivoTI[]::new));throw new AssertionError("Busca");}catch(EquipamentoNaoEncontradoException e){ok(true,"Excecao checked");}
-   try{s.setStatus("Invalido");throw new AssertionError("Status");}catch(StatusAtivoInvalidoException e){ok(true,"Excecao unchecked");}
+   int idAuto=ar.criarAutomatico(new Impressora(1,"PAT-AUTO","Auto","2024-01-01","Ativo",0));ok(idAuto>4&&ar.buscar(idAuto).isPresent(),"ID automatico de ativo");int idChamado=cr.criarAutomatico(new ChamadoDTO(1,"Auto","Teste","MEDIA","Aberto","2024-01-01",idAuto));ok(cr.buscar(idChamado).orElseThrow().ativoId()==idAuto,"ID automatico de chamado");try{s.setStatus("Invalido");throw new AssertionError("Status");}catch(StatusAtivoInvalidoException e){ok(true,"Excecao unchecked");}
   }finally{try(var paths=Files.walk(pasta)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}
  }
 }
