@@ -11,10 +11,19 @@ O script baixa as dependencias do Maven Central, compila e inicia o menu. Para t
     
     powershell -ExecutionPolicy Bypass -File executar.ps1 -Teste
 
+## Execucao (Linux/macOS)
+Instale JDK 21 e curl. Execute na raiz:
+    
+    bash executar.sh
+
+Para testes: bash executar.sh --test
+
 ## Funcionalidades
 CRUD de ativos e chamados, busca por ID, filtro por texto, ordenacao por modelo, custos de manutencao, exportacao CSV. O banco techlab.db e criado automaticamente. Os arquivos CSV sao gravados em export/. Os dados locais e dependencias nao sao versionados.
 
 ## Arquitetura
+As classes estao organizadas em src/Techlab, com pacotes negocio, dao, db, interfaces, service, dto, exceptions e testes. O SQLite gera os IDs de novos ativos e chamados no menu. As regras de negocio da Aula 07 foram preservadas.
+
 Main (CLI) -> AtivoRepository / ChamadoRepository (DAO) -> IConexaoBD / ConexaoSQLite -> SQLite.
 AtivoTI (abstrata) -> Servidor, EstacaoTrabalho, DispositivoRede, Impressora.
 ChamadoSuporte associa um AtivoTI e implementa INotificavel. DTOs transportam os dados sem efeitos colaterais ao consultar. IPersistencia define o contrato CRUD. PreparedStatement parametriza entradas SQL. Chaves estrangeiras impedem exclusao de ativos com chamados.
