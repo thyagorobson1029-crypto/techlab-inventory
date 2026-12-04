@@ -1,4 +1,6 @@
-package Techlab;
+package Techlab.db;
+import Techlab.exceptions.FalhaConexaoBDException;
+import Techlab.interfaces.IConexaoBD;
 import java.sql.*;
 public class ConexaoSQLite implements IConexaoBD {
  private final String url;

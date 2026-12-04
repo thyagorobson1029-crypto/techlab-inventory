@@ -1,4 +1,5 @@
-package Techlab;
+package Techlab.negocio;
+import Techlab.exceptions.StatusAtivoInvalidoException;
 import java.time.LocalDate;
 import java.util.Objects;
 public abstract class AtivoTI {

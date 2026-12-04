@@ -1,4 +1,8 @@
-package Techlab;
+package Techlab.dao;
+import Techlab.dto.ChamadoDTO;
+import Techlab.exceptions.FalhaConexaoBDException;
+import Techlab.interfaces.IConexaoBD;
+import Techlab.interfaces.IPersistencia;
 import java.sql.*;
 import java.util.*;
 public class ChamadoRepository implements IPersistencia<ChamadoDTO>{

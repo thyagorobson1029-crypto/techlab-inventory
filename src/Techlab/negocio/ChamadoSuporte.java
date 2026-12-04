@@ -1,4 +1,5 @@
-package Techlab;
+package Techlab.negocio;
+import Techlab.interfaces.INotificavel;
 import java.time.LocalDate;
 import java.util.Objects;
 public class ChamadoSuporte implements INotificavel {

@@ -1,4 +1,5 @@
-package Techlab;
+package Techlab.negocio;
+
 public class Impressora extends AtivoTI {
  private int contagemPaginas;
  public Impressora(int id,String patrimonio,String modelo,String data,String status,int paginas){

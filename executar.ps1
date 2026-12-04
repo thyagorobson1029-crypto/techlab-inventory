@@ -11,7 +11,7 @@ foreach($n in $deps.Keys){if(!(Test-Path "lib/$n")){Invoke-WebRequest -UseBasicP
 $javac=(Get-Command javac -ErrorAction SilentlyContinue).Source
 if(!$javac){$jdk=Get-ChildItem 'C:\Program Files\Eclipse Adoptium' -Directory -ErrorAction SilentlyContinue | Where-Object {Test-Path (Join-Path $_.FullName 'bin\javac.exe')} | Select-Object -First 1;if(!$jdk){throw 'Instale JDK 21'};$javac=Join-Path $jdk.FullName 'bin\javac.exe'}
 $java=Join-Path (Split-Path $javac) 'java.exe'
-& $javac -encoding UTF-8 -d build (Get-ChildItem *.java).Name
+& $javac -encoding UTF-8 -d build (Get-ChildItem src -Recurse -Filter *.java).FullName
 if($LASTEXITCODE -ne 0){throw 'Falha compilacao'}
 if($Teste){& $java -cp 'build;lib/*' Techlab.Main --test}else{& $java -cp 'build;lib/*' Techlab.Main}
 exit $LASTEXITCODE

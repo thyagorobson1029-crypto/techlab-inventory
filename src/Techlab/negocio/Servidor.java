@@ -1,4 +1,5 @@
-package Techlab;
+package Techlab.negocio;
+
 public class Servidor extends AtivoTI {
  private String ipEstatico,sistemaOperacional,processador;
  private int quantidadeRAM;

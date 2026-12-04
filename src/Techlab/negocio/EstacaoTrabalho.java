@@ -1,4 +1,5 @@
-package Techlab;
+package Techlab.negocio;
+
 public class EstacaoTrabalho extends AtivoTI {
  private String usuarioAlocado,departamento,monitorModelo;
  public EstacaoTrabalho(int id,String patrimonio,String modelo,String data,String status,String usuario,String depto){

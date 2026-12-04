@@ -1,4 +1,5 @@
-package Techlab;
+package Techlab.negocio;
+
 public class DispositivoRede extends AtivoTI {
  private int quantidadePortas;
  private String tipoDispositivo;

@@ -1,4 +1,9 @@
-package Techlab;
+package Techlab.dto;
+import Techlab.negocio.AtivoTI;
+import Techlab.negocio.DispositivoRede;
+import Techlab.negocio.EstacaoTrabalho;
+import Techlab.negocio.Impressora;
+import Techlab.negocio.Servidor;
 public record AtivoDTO(int id,String patrimonio,String modelo,String data,String status,String tipo,String extra1,String extra2,String extra3,String extra4,int numero){
  public static AtivoDTO de(AtivoTI a){
   String x="",y="",z="",w="";int n=0;

@@ -1,4 +1,18 @@
-package Techlab;
+package Techlab.testes;
+import Techlab.dao.AtivoRepository;
+import Techlab.service.AtivoService;
+import Techlab.negocio.AtivoTI;
+import Techlab.dto.ChamadoDTO;
+import Techlab.dao.ChamadoRepository;
+import Techlab.db.ConexaoSQLite;
+import Techlab.negocio.DispositivoRede;
+import Techlab.exceptions.EquipamentoNaoEncontradoException;
+import Techlab.negocio.EstacaoTrabalho;
+import Techlab.exceptions.FalhaConexaoBDException;
+import Techlab.negocio.Impressora;
+import Techlab.dao.PersistenciaCSV;
+import Techlab.negocio.Servidor;
+import Techlab.exceptions.StatusAtivoInvalidoException;
 import java.nio.file.*;
 import java.util.*;
 public class TestesIntegracao{

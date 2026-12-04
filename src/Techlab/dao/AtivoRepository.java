@@ -1,4 +1,9 @@
-package Techlab;
+package Techlab.dao;
+import Techlab.dto.AtivoDTO;
+import Techlab.negocio.AtivoTI;
+import Techlab.exceptions.FalhaConexaoBDException;
+import Techlab.interfaces.IConexaoBD;
+import Techlab.interfaces.IPersistencia;
 import java.sql.*;
 import java.util.*;
 public class AtivoRepository implements IPersistencia<AtivoTI>{
